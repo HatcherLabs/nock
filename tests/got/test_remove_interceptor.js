@@ -21,6 +21,16 @@ describe('`removeInterceptor()`', () => {
       newScope.done()
     })
 
+    it('returns false for a different instance with the same request key', () => {
+      const scope = nock('http://example.test').get('/somepath').reply(200)
+      const other = nock('http://example.test').get('/somepath')
+
+      expect(nock.removeInterceptor(other)).to.equal(false)
+      expect(scope.pendingMocks()).to.deep.equal([
+        'GET http://example.test:80/somepath',
+      ])
+    })
+
     it('reflects the removal in `pendingMocks()`', () => {
       const givenInterceptor = nock('http://example.test').get('/somepath')
       const scope = givenInterceptor.reply(200, 'hey')
@@ -118,6 +128,20 @@ describe('`removeInterceptor()`', () => {
           path: '/somepath',
         }),
       ).to.equal(false)
+    })
+
+    it('returns false for a different path on a registered host', () => {
+      const scope = nock('http://example.test').get('/somepath').reply(200)
+
+      expect(
+        nock.removeInterceptor({
+          hostname: 'example.test',
+          path: '/anotherpath',
+        }),
+      ).to.equal(false)
+      expect(scope.pendingMocks()).to.deep.equal([
+        'GET http://example.test:80/somepath',
+      ])
     })
 
     it('can match a request with a proto', () => {

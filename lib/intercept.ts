@@ -190,11 +190,9 @@ function removeInterceptor(
           interceptor.scope.interceptors.indexOf(interceptor),
           1,
         )
-        break
+        return true
       }
     }
-
-    return true
   }
 
   return false
